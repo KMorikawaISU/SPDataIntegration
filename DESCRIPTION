@@ -1,0 +1,30 @@
+Package: SPDataIntegration
+Type: Package
+Title: Semiparametric Propensity Score Data Integration Under MNAR
+Version: 0.1.0
+Authors@R: c(
+    person("Danhyang", "Lee", role = c("aut", "cre"), email = "danhyang.lee@example.com")
+  )
+Maintainer: Danhyang Lee <danhyang@mail.smu.edu>
+Description: Implements semiparametric propensity score estimators for integrating
+    probability and non-probability samples when non-probability sample selection
+    may be missing not at random. The package provides pseudo-profile likelihood
+    estimation of the tilting parameter, inverse probability weighting and mass
+    imputation estimators, cross-fitting, and simulation utilities based on the
+    settings used in the accompanying research code.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.3
+Depends: R (>= 4.1.0)
+Imports:
+    Rcpp (>= 1.0.10),
+    stats
+LinkingTo:
+    Rcpp,
+    RcppArmadillo
+Suggests:
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
+URL: https://github.com/KMorikawaISU/SPDataIntegration
+BugReports: https://github.com/KMorikawaISU/SPDataIntegration/issues

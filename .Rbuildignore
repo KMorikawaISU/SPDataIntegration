@@ -1,0 +1,7 @@
+^\.git$
+^\.github$
+^\.gitignore$
+^README\.Rmd$
+^cran-comments\.md$
+^.*\.Rproj$
+^\.Rproj\.user$

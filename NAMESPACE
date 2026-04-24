@@ -1,0 +1,7 @@
+useDynLib(SPDataIntegration, .registration=TRUE)
+importFrom(Rcpp, evalCpp)
+S3method(print, ppml_fit)
+S3method(summary, ppml_fit)
+export(ppml_fit)
+export(simulate_mnar)
+export(summary_simulation)
