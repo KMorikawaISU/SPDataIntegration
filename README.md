@@ -1,6 +1,6 @@
 # SPDataIntegration
 
-`SPDataIntegration` implements the proposed semiparametric propensity-score approach for integrating a probability sample `A` and a non-probability sample `B` when selection into `B` may be missing not at random (MNAR).
+`SPDataIntegration` implements the proposed semiparametric propensity-score method for integrating a probability sample `A` and a non-probability sample `B` when selection into `B` may be missing not at random (MNAR).
 
 The package estimates the scalar tilting parameter `gamma` in
 
@@ -8,26 +8,25 @@ The package estimates the scalar tilting parameter `gamma` in
 Pr(delta_B = 1 | x1, y) = 1 / (1 + exp(-g(x1) + gamma * y)),
 ```
 
-profiles out the unknown function `g(x1)`, and returns the proposed IPW and mass-imputation estimators of the finite-population mean.
+profiles out the unknown function `g(x1)`, and returns the proposed inverse-probability-weighting (IPW) and mass-imputation (MI) estimators of the finite-population mean.
 
 Author metadata in this package is set to **Danhyang Lee**.
 
 ## Installation
 
-From a local clone:
+### Install from GitHub
+
+```r
+install.packages(c("Rcpp", "RcppArmadillo", "remotes"))
+remotes::install_github("KMorikawaISU/SPDataIntegration")
+```
+
+### Install from a local source directory
 
 ```r
 install.packages(c("Rcpp", "RcppArmadillo", "remotes"))
 remotes::install_local("SPDataIntegration")
 ```
-
-After uploading to GitHub, replace the URL with your repository:
-
-```r
-remotes::install_github("your-github-username/SPDataIntegration")
-```
-
-Before public release, replace the placeholder email and GitHub URLs in `DESCRIPTION`.
 
 ## Basic usage
 
@@ -70,11 +69,31 @@ c(
 )
 ```
 
-The simulation settings above match the paper-style design: `N = 20000`, `nA = 2000`, target expected `nB = 1500`, `gamma = 0.6`, `x1` taking values `0, 1, 2, 3`, and `x2 ~ N(0, 1)`. For a quick local smoke test, reduce `N`, for example `N = 2000`, `nA = 200`, and `exp_nB = 150`.
+The simulation settings above follow the paper-style design:
 
-## Repeating the simulation for the proposed estimators
+- `N = 20000`
+- `nA = 2000`
+- target expected `nB = 1500`
+- `gamma = 0.6`
+- `x1` takes values `0, 1, 2, 3`
+- `x2 ~ N(0, 1)`
 
-The original simulation uses 500 Monte Carlo repetitions. The following reproduces the structure for the proposed estimators only.
+For a quick local smoke test, reduce the sample sizes, for example:
+
+```r
+sim_small <- simulate_mnar(
+  scenario = "MNAR-I",
+  N = 2000,
+  nA = 200,
+  exp_nB = 150,
+  gamma = 0.6,
+  seed = 1
+)
+```
+
+## Reproducing the proposed-estimator simulation structure
+
+The original simulation study uses 500 Monte Carlo repetitions. The code below reproduces the same overall structure for the proposed estimators.
 
 ```r
 library(SPDataIntegration)
@@ -93,7 +112,7 @@ out <- data.frame(
 
 for (b in seq_len(B)) {
   sim <- simulate_mnar(
-    scenario = "MNAR-I",   # also try "MNAR-II" or "MNAR-III"
+    scenario = "MNAR-I",   # or "MNAR-II", "MNAR-III", "MAR"
     N = 20000,
     nA = 2000,
     exp_nB = 1500,
@@ -156,7 +175,7 @@ discrete_fit <- ppml_fit(
 
 ### Continuous multi-dimensional `x1`
 
-If `x1` is continuous, use `x1_kernel = "continuous"`. Gaussian product kernels are used for both `x1` and `x2`.
+If `x1` is continuous, use `x1_kernel = "continuous"`. Multivariate Gaussian product kernels are used for both `x1` and `x2`.
 
 ```r
 dat$x1_cont <- dat$x1 + rnorm(nrow(dat), sd = 0.1)
@@ -175,17 +194,17 @@ auto_fit <- ppml_fit(
 )
 ```
 
-For high-dimensional continuous `x1`, the nonparametric smoothing step can become slow and statistically unstable. In that case, consider using lower-dimensional transformations or a discrete/grouped `x1` representation.
+For high-dimensional continuous `x1`, the nonparametric smoothing step can become slow and statistically unstable. In that case, consider lower-dimensional transformations or a grouped/discrete representation of `x1`.
 
 ## Main exported functions
 
 - `ppml_fit()`: estimates `gamma`, the proposed IPW estimator, and the proposed MI estimator.
-- `simulate_mnar()`: generates the MAR/MNAR simulation designs used in the research code.
+- `simulate_mnar()`: generates the MAR/MNAR simulation settings used in the research code.
 - `summary_simulation()`: summarizes Monte Carlo bias, SD, and RMSE.
 
 ## Notes on implementation
 
-- The original code used scalar, discrete `x1`. This package generalizes the backend so `x1` can be a matrix/data frame.
+- The original code used scalar, discrete `x1`. This package generalizes the backend so `x1` can be multi-dimensional.
 - For `x1_kernel = "discrete"`, exact row-pattern matching is used for the unknown function `g(x1)`.
 - For `x1_kernel = "continuous"`, multivariate Gaussian product kernels are used.
-- The package focuses on the proposed method; competitor estimators from the simulation code are not included in this initial package skeleton.
+- This initial package focuses on the proposed estimator. Competitor methods from the original simulation code are not included.
